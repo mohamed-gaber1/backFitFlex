@@ -60,7 +60,6 @@ const updateCategory=async(req,res)=>{
 const deleteCategory = async (req, res) => {
     try {
 
-        // التأكد أن القسم موجود
         const category = await Category.findById(req.params.categoryId);
 
         if (!category) {
@@ -70,7 +69,6 @@ const deleteCategory = async (req, res) => {
             });
         }
 
-        // التأكد أن القسم لا يحتوي على منتجات
         const product = await Product.findOne({
             category: req.params.categoryId
         });
@@ -82,7 +80,6 @@ const deleteCategory = async (req, res) => {
             });
         }
 
-        // حذف القسم
         await Category.findByIdAndDelete(req.params.categoryId);
 
         res.status(200).json({
