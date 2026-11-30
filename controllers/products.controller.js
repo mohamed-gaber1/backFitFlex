@@ -2,7 +2,6 @@ const Product = require("../models/product.model");
 const Category = require("../models/category.model");
 const cloudinary = require("../config/cloudinary");
 
-// Extract Cloudinary public_id from the stored image URL
 const getCloudinaryPublicId = (imageUrl) => {
     try {
         if (!imageUrl || !imageUrl.startsWith("http")) {
@@ -18,10 +17,8 @@ const getCloudinaryPublicId = (imageUrl) => {
 
         let publicId = url.pathname.substring(uploadIndex + "/upload/".length);
 
-        // Remove version such as v123456789/
         publicId = publicId.replace(/^v\d+\//, "");
 
-        // Remove file extension
         publicId = publicId.replace(/\.[^/.]+$/, "");
 
         return publicId;
@@ -31,7 +28,6 @@ const getCloudinaryPublicId = (imageUrl) => {
     }
 };
 
-// Delete image from Cloudinary
 const deleteCloudinaryImage = async (imageUrl) => {
     try {
         const publicId = getCloudinaryPublicId(imageUrl);
@@ -54,7 +50,6 @@ const deleteCloudinaryImage = async (imageUrl) => {
 };
 
 
-// Create Product
 const createProduct = async (req, res) => {
     try {
         const category = await Category.findById(req.body.category);
@@ -73,7 +68,6 @@ const createProduct = async (req, res) => {
             });
         }
 
-        // Cloudinary returns the uploaded image URL in file.path
         const images = req.files.map((file) => file.path);
 
         req.body.images = images;
@@ -95,7 +89,6 @@ const createProduct = async (req, res) => {
 };
 
 
-// Get Products
 const getProducts = async (req, res) => {
     try {
         const query = req.query;
@@ -136,7 +129,6 @@ const getProducts = async (req, res) => {
 };
 
 
-// Get Product by Id
 const getProduct = async (req, res) => {
     try {
         const product = await Product.findById(req.params.productId)
@@ -162,7 +154,6 @@ const getProduct = async (req, res) => {
 };
 
 
-// Update Product
 const updateProduct = async (req, res) => {
     try {
         const oldProduct = await Product.findById(req.params.productId);
@@ -174,7 +165,6 @@ const updateProduct = async (req, res) => {
             });
         }
 
-        // Validate category if it was changed
         if (req.body.category) {
             const category = await Category.findById(req.body.category);
 
@@ -186,40 +176,22 @@ const updateProduct = async (req, res) => {
             }
         }
 
-        // Existing images sent by frontend
         let existingImages = req.body.existingImages || [];
 
         if (!Array.isArray(existingImages)) {
             existingImages = [existingImages];
         }
 
-        // New images uploaded to Cloudinary
         const newImages = req.files
             ? req.files.map((file) => file.path)
             : [];
 
-        /*
-         * Delete old Cloudinary images that are no longer included.
-         *
-         * Example:
-         *
-         * Old:
-         * [image1, image2]
-         *
-         * User keeps image1 and adds image3:
-         *
-         * existingImages = [image1]
-         * newImages = [image3]
-         *
-         * image2 will be deleted from Cloudinary.
-         */
         for (const oldImage of oldProduct.images) {
             if (!existingImages.includes(oldImage)) {
                 await deleteCloudinaryImage(oldImage);
             }
         }
 
-        // Final images
         req.body.images = [
             ...existingImages,
             ...newImages,
@@ -254,7 +226,6 @@ const updateProduct = async (req, res) => {
 };
 
 
-// Delete Product
 const deleteProduct = async (req, res) => {
     try {
         const product = await Product.findById(req.params.productId);
@@ -266,12 +237,10 @@ const deleteProduct = async (req, res) => {
             });
         }
 
-        // Delete all product images from Cloudinary
         for (const image of product.images) {
             await deleteCloudinaryImage(image);
         }
 
-        // Delete product from MongoDB
         await Product.findByIdAndDelete(req.params.productId);
 
         res.status(200).json({
