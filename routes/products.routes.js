@@ -8,7 +8,6 @@ const validation = require("../middlewares/validation.middleware");
 const uploadProduct  = require("../middlewares/uploadProduct.middleware");
 const authentication = require("../middlewares/authentication.middleware");
 const authorization = require("../middlewares/authorization.middleware");
-// Create Product
 router.post(
     "/",
     authentication,
@@ -42,11 +41,8 @@ router.post(
     product.createProduct
 );
 
-// Get All Products
 router.get("/", product.getProducts);
-// get one product by id
 router.get("/:productId", product.getProduct);
-// Update Product
 router.patch(
     "/:productId",
     authentication,
@@ -78,7 +74,6 @@ router.patch(
     product.updateProduct
 );
 
-// Delete Product
 router.delete("/:productId",authentication,authorization("admin","dev"), product.deleteProduct);
 
 module.exports = router;
