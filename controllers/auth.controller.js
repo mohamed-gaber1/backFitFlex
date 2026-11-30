@@ -50,7 +50,6 @@ const changePassword = async (req, res) => {
             });
         }
 
-        // الـ Admin لا يستطيع تغيير باسورد الـ Dev
         if (req.user.role === "admin" && role !== "admin") {
             return res.status(403).json({
                 status: "fail",
@@ -58,7 +57,6 @@ const changePassword = async (req, res) => {
             });
         }
 
-        // هل لازم oldPassword؟
         const isDevChangingAdmin =
             req.user.role === "dev" && role === "admin";
 
@@ -68,7 +66,6 @@ const changePassword = async (req, res) => {
                 message: "Old password is required",
             });
         }
-        // لو مش Dev بيغير باسورد Admin لازم يتأكد من الباسورد القديمة
         if (!isDevChangingAdmin) {
             const isMatch = await bcrypt.compare(
                 oldPassword,
