@@ -6,14 +6,12 @@ const validation = require("../middlewares/validation.middleware");
 const orderValidation = require('../validation/order.validation');
 const authorization =require('../middlewares/authorization.middleware')
 const authentication =require('../middlewares/authentication.middleware')
-// Create order
 router.post(
     "/",
     orderValidation.createOrderValidation,
     validation,
     Order.createOrder
 );
-// get All order
 router.get(
     "/",
     authentication,
@@ -21,7 +19,6 @@ router.get(
     validation,
     Order.getAllOrders
 );
-// get update order
 router.patch(
     "/:orderId",
     authentication,
