@@ -1,7 +1,6 @@
 const Banner = require("../models/banner.model");
 const cloudinary = require("../config/cloudinary");
 
-// Extract Cloudinary public_id from image URL
 const getCloudinaryPublicId = (imageUrl) => {
     try {
         if (!imageUrl || !imageUrl.startsWith("http")) {
@@ -19,10 +18,8 @@ const getCloudinaryPublicId = (imageUrl) => {
             uploadIndex + "/upload/".length
         );
 
-        // Remove Cloudinary version
         publicId = publicId.replace(/^v\d+\//, "");
 
-        // Remove file extension
         publicId = publicId.replace(/\.[^/.]+$/, "");
 
         return publicId;
@@ -36,7 +33,6 @@ const getCloudinaryPublicId = (imageUrl) => {
     }
 };
 
-// Delete image from Cloudinary
 const deleteCloudinaryImage = async (imageUrl) => {
     try {
         const publicId = getCloudinaryPublicId(imageUrl);
@@ -62,7 +58,6 @@ const deleteCloudinaryImage = async (imageUrl) => {
 };
 
 
-// Create Banner
 const createBanner = async (req, res) => {
     try {
         if (!req.file) {
@@ -72,7 +67,6 @@ const createBanner = async (req, res) => {
             });
         }
 
-        // Cloudinary image URL
         req.body.image = req.file.path;
 
         const banner = await Banner.create(req.body);
@@ -90,7 +84,6 @@ const createBanner = async (req, res) => {
 };
 
 
-// Get All Banners
 const getAllBanners = async (req, res) => {
     try {
         const banners = await Banner.find({}, { __v: 0 });
@@ -109,7 +102,6 @@ const getAllBanners = async (req, res) => {
 };
 
 
-// Delete Banner
 const deleteBanner = async (req, res) => {
     try {
         const banner = await Banner.findById(req.params.bannerId);
@@ -121,12 +113,10 @@ const deleteBanner = async (req, res) => {
             });
         }
 
-        // Delete image from Cloudinary
         if (banner.image) {
             await deleteCloudinaryImage(banner.image);
         }
 
-        // Delete banner from MongoDB
         await Banner.findByIdAndDelete(req.params.bannerId);
 
         res.status(200).json({
