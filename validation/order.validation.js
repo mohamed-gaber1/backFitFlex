@@ -34,14 +34,5 @@ const createOrderValidation=[
 module.exports = {
     createOrderValidation,
 };
-// const { body } = require("express-validator");
 
-// const createOrderValidation = [
-//     body("customerName")
-//         .notEmpty()
-//         .withMessage("Customer name is required"),
-// ];
 
-// module.exports = {
-//     createOrderValidation,
-// };
