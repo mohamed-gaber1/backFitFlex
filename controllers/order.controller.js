@@ -32,7 +32,6 @@ const createOrder = async (req,res)=>{
                     message: "Not enough stock",
                 })
             }
-            // قبل كل الـ loop، أو جوه كل item:
             const unitPrice = product.discountPrice && product.discountPrice > 0 
                 ? product.discountPrice 
                 : product.price;
